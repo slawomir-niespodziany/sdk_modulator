@@ -318,7 +318,7 @@ Due to the scale--factor dependence, it will slowly vary over time, but its magn
 \end{equation}
 
 \noindent
-An exemplary calculation based on real--world values yields
+An exemplary calculation based on real--world values (in particular, the half--wave voltage $V_{\pi}=3.5$ is adequate for commercialy available modulators [TODO]) yields
 
 \begin{equation}
 	\begin{split}
@@ -468,7 +468,7 @@ Additional problem is that this only happens at the level of the least significa
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=0.5\linewidth]{img/sdk.png}
-	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
+	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. This frequcncy corresponds to a transit time of a fiber loop of length L~416m, realistic for high-end tactical-grade or entry-level navigation grade gyroscopes. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
 	\label{fig:sdk}
 \end{figure}
 
