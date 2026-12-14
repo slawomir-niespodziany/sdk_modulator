@@ -62,6 +62,7 @@
 %=================================================================
 % Add packages and commands here. The following packages are loaded in our class file: fontenc, inputenc, calc, indentfirst, fancyhdr, graphicx, epstopdf, lastpage, ifthen, float, amsmath, amssymb, lineno, setspace, enumitem, mathpazo, booktabs, titlesec, etoolbox, tabto, xcolor, colortbl, soul, multirow, microtype, tikz, totcount, changepage, attrib, upgreek, array, tabularx, pbox, ragged2e, tocloft, marginnote, marginfix, enotez, amsthm, natbib, hyperref, cleveref, scrextend, url, geometry, newfloat, caption, draftwatermark, seqsplit
 % cleveref: load \crefname definitions after \begin{document}
+\usepackage{algpseudocode} % algorithmic pseudocode formatting (algorithmicx)
 
 %=================================================================
 % Please use the following mathematics environments: Theorem, Lemma, Corollary, Proposition, Characterization, Property, Problem, Example, ExamplesandDefinitions, Hypothesis, Remark, Definition, Notation, Assumption
@@ -278,29 +279,6 @@ The all--digital approach depicted in Figure~\ref{fig:all_digital} utilizes the 
 \noindent
 An additional advantage of the proposed architecture is that the whole design becomes a software--defined solution. As in other fields, such an approach brings flexibility from the R\&D process perspective. This is mainly because, while iterating hardware is a time--consuming process, updating software is relatively quick and cost-effective. Moving the problem completely to the software side obviously makes the implementation more complex, but at the same time it limits the amount of interaction at the boundary between software and hardware development, significantly reducing overhead. From this perspective the net workload remains relatively stable, offering a slightly different — more modern — approach.
 
-\subsection{Hardware architecture comparison}
-The following table compares the two described architectures.
-
-\begin{table}[H]
-	\caption{High-level comparison between mixed and all--digital architectures.\label{tab:comparison}}
-	%\newcolumntype{C}{>{\centering\arraybackslash}X}
-	\begin{tabularx}{\textwidth}{m{2.6cm} X X}
-		\toprule
-		\textbf{Factor}             & \textbf{Mixed}                                                  & \textbf{All--digital}                                        \\
-		\midrule
-		Implementation complexity   & \textbf{(+)} Intrinsic separation between the two control loops & (-) High complexity concentrated in the digital domain       \\ \addlinespace
-		Requirement coverage        & \textbf{(+)} Relaxed, distributed across multiple components    & (-) Single component must satisfy all                        \\ \addlinespace
-		Quantization noise          & ($\pm$) Depends on PGA DAC resolution ($m$)                     & ($\pm$) Depends on main DAC resolution ($n$)                 \\ \addlinespace
-		Range utilization           & ($\pm$) PGA DAC requires voltage margin                         & ($\pm$) Main DAC requires the same voltage margin            \\ \addlinespace
-		Error source                & (-) Each component is a potential error and noise source        & \textbf{(+)} Only the DAC, characterized by its manufacturer \\ \addlinespace
-		Cost \& hardware complexity & (-) Higher (2x DAC, analog multiplier, 2x digital interfaces)   & \textbf{(+)} Lower (1x DAC, single interface)                \\ \addlinespace
-		Development flexibility     & (-) Long iteration (hardware redesign, ordering, PCBA, bringup) & \textbf{(+)} Short software--only iteration                  \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
-
-
-
 \subsubsection{Voltage reference}
 For the all--digital modulator an adequate reference voltage must be set to account for the maximum possible scale factor in the device's lifetime. From (\ref{eq:bias_order}) it follows that a span of $1.5\pi$ is required for biasing. Additionally, the Serrodyne modulator requires a span of $2\pi$. This yields the total span of $S = 3.5\pi$. Minimum DAC reference $V_{ref}^{min}$ shall account for it with some margin $M \in [1.0; 1.1]$
 
@@ -318,6 +296,7 @@ The $V_{\pi}^{\text{max}}$ denotes the highest expected half--wave voltage. When
 \end{equation}
 
 \subsubsection{Drive accuracy and quantization error}
+\label{sec:drive_accuracy}
 The use of a DAC introduces quantization error. Converter resolution $N$ and its reference voltage determine the minimal controllable voltage change as
 
 \begin{equation}
@@ -371,7 +350,35 @@ From this it is clear, that the quantization error, bound to the controllable re
 \end{equation}
 
 \noindent
-where $k \in [-2^{N-1}, 2^{N-1}-1)$ is an integer, in range of the used DAC (of $N$ resolution). By incrementing/decrementing $k_{n}$ the drive error $\delta_{n}$ can be controlled with the accuracy of $\Delta\phi_{v}$, but because of the quantization error its value can always reachup to $\Delta\phi_{q}$.
+where $k \in [-2^{N-1}, 2^{N-1}-1)$ is an integer, in range of the used DAC (of $N$ resolution). By incrementing/decrementing $k_{n}$ the drive error $\delta_{n}$ can be controlled with the accuracy of $\Delta\phi_{v}$, but because of the quantization error its value can always reach up to $\Delta\phi_{q}$.
+
+\subsection{Hardware architecture comparison}
+Table~\ref{tab:comparison} compares the two described architectures.
+
+\begin{table}[H]
+	\caption{High-level comparison between mixed and all--digital architectures.\label{tab:comparison}}
+	%\newcolumntype{C}{>{\centering\arraybackslash}X}
+	\begin{tabularx}{\textwidth}{m{3cm} X X}
+		\toprule
+		\textbf{Factor}                 & \textbf{Mixed}                                                                                   & \textbf{All--digital}                                                      \\
+		\midrule
+		Implementation complexity       & \textbf{(+)} Intrinsic separation between the two control loops                                  & (-) High complexity concentrated in the digital domain                     \\ \addlinespace
+		System requirement coverage     & \textbf{(+)} Relaxed - distributed across multiple components                                    & (-) Single component must satisfy all requirements                         \\ \addlinespace
+		Resolution equivalence          & ($\circ$) $m$-bit waveform DAC + $n$-bit PGA required                                            & ($\circ$) $(n+1)$-bit DAC is equivalent                                    \\ \addlinespace
+		Range utilization               & ($\circ$) PGA range must account for worst case ($V_{\pi}^{\text{max}}$)                         & ($\circ$) Main DAC shall account for worst case ($V_{\pi}^{\text{max}}$)   \\ \addlinespace
+		Error source                    & (-) Each component is a potential error and noise source (the circuit requires characterization) & \textbf{(+)} Only the main DAC (already characterized by its manufacturer) \\ \addlinespace
+		Cost \& hardware complexity     & (-) Higher (2x DAC, analog multiplier, 2x digital interfaces)                                    & \textbf{(+)} Lower (1x DAC, single interface)                              \\ \addlinespace
+		Development process flexibility & (-) Long iteration (hardware redesign, ordering, PCBA, bringup)                                  & \textbf{(+)} Short (software--only) iteration                              \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+The quantitative equivalence between the two architectures can be expressed in terms of DAC resolution. In the mixed architecture, the PGA covers the scale factor range but its $m$-bit control word is rarely fully utilized, since the scale factor varies by only a few per cent over the device's lifetime. Even in the most conservative worst case -- where the operating point sits at 50\% of the available PGA range -- the effective resolution is at most $(m-1)$ bits. Consequently, increasing the main DAC resolution by one bit ($N_{\text{digital}} = N_{\text{mixed}} + 1$) in the all--digital architecture formally compensates for this loss. This follows directly from (\ref{eq:error}): the quantization error $\Delta\phi_q$ is inversely proportional to $2^N$, so each additional bit halves the error. The range overhead imposed by the full span $S = 3.5\pi$ and margin $M$ appears in both architectures equally -- it is a property of the modulation scheme, not of the choice between mixed and all--digital implementations, as confirmed by the derivation in Section~\ref{sec:drive_accuracy}.
+
+TODO refactor!
+Both architectures have properties, which determine their value in the context of a specific application, in which they shall be evaluated.
+However, in the context of this paper, a general recommendation is proposed - to follow the all--digital approach. This results from two factors. Firstly, this paper already proposes a solution for implementing the biasing part of the more complex modulator, leveling the increased software complexity, which becomes less of a disadvantage. Secondly, the short iteration time is crucial from the perspective of the implementation process. From the point of view of the well established process of embedded systems engineering, this usually comes as a tradeoff - flexibility ath the price of more expensive hardware, however in this case the BOM consists of less elements, thus in gerenal shall be less expensive. It also opens the possibilities for further software--only optimizations. This is especially valid in the era of AI, which copes with software engineering more easily than with hardware, or mixed applications.
+This obviously applies when there are no other - application specific - requirements, which favor the mixed architecture.
 
 \section{Precision estimation and impact}
 \label{sec:precision_estimation_and_impact}
@@ -508,31 +515,72 @@ The implementation also uses fixed--point arithmetic to perform calculations wit
 \begin{figure}[ht]
 	\centering
 	{\small\begin{verbatim}
-{ // two previous (already driven) bias points [4n-2, 4n-1]
-uint8_t scaleFactor[4n-2] = 13; // independent (previous) scaleFactor value
+{ // Already driven sample pair [4n-2, 4n-1] (History)
+uint8_t scaleFactor[4n-2] = 13; // previous scale factor value
 
 int8_t dac[4n-2] = (scaleFactor[4n-2] *  0x3) >> 2 = 9;
 int8_t dac[4n-1] = (scaleFactor[4n-2] * -0x1) >> 2 = -4;
 }
 
-{ // two current (to be driven) bias points [4n+0, 4n+1]
-uint8_t scaleFactorIntended[4n+0] = 14u;
-uint8_t scaleFactor[4n+0] = 
+{ // Next sample pair [4n+0, 4n+1]
+uint8_t scaleFactorIntended[4n+0] = 14u; // current intended scale factor
+uint8_t scaleFactor[4n+0] = // consideration of the previous value
     (2 * scaleFactorIntended[4n+0]) - scaleFactor[4n-2];
 
 int8_t dac[4n+0] = (scaleFactor[4n+0] * -0x3) >> 2 = -12;
 int8_t dac[4n+1] = (scaleFactor[4n+0] *  0x1) >> 2 = 3;
 }
     \end{verbatim}}
-	\caption{Pseudocode for controlling the scale factor for the current two bias points while accounting for the values driven previously. It is implemented using Q6.2 fixed--point format, for which rounding towards $-\inf$ is a native behavior.}
+	\caption{Example of driving next two samples with consideration of the previous pair. The history is given in the first brackets. Next samples are calculated with the currently intended scale factor value and the already driven samples. Number format used is Q6.2 fixed--point format, for which rounding towards $-\inf$ is native behavior.}
 	\label{fig:snippet_implementation}
 \end{figure}
 
-In this example the effective drive corresponds to the scale factor, intended for the latter two bias points. The previous drive pair also had to be accounted for, to get this outcome
+In this example the effective drive corresponds to the scale factor intended for the latter two bias points. The previous drive pair also had to be accounted for, to get the outcome
 
 \begin{equation}
 	((3) - (-4)) - ((-12) - (9)) = 28 \quad [\Delta\phi_{v}] \text{.}
 \end{equation}
+
+\noindent The following pseudocode allows for implementing the proposed algorithm:
+
+\begin{figure}[H]
+	\begin{algorithmic}[1]
+		\Statex \textbf{Scale--factor format:} unsigned fixed--point Q0.N;
+		\Statex \textbf{Bias coefficients format:} signed fixed--point Q0.2;
+		\Statex \textbf{Bias coefficients:} $\pm3$ and $\pm1$ encode $\pm\tfrac{3}{4}$ and $\pm\tfrac{1}{4}$ respectively;
+		\Statex \textbf{Sample format:} signed fixed--point Q1.(N-1) (N-bit word, for N-bit DAC);
+		\Statex \textbf{Persistent state:}
+		\State $\textit{state} \gets 0$ \Comment{0: initial half--cycle; 1: first half-cycle pair; 2: second half-cycle pair;}
+		\State $\textit{previous} \gets 0$ \Comment{scale factor used for previous pair}
+		\Statex
+		\Function{ComputePair}{$\textit{intendedSF}$} \Comment{called once per two DAC samples}
+		\If{$\textit{state} = 0$}
+		\State $\textit{previous} \gets \textit{intendedSF} \div 2$
+		\State $\textit{state} \gets 1$
+		\Else
+		\State $current \gets \textit{intendedSF} - \textit{previous}$
+		\If{$\textit{phase} = 1$}
+		\State $\textit{sample}[0] \gets (current \times (+3)) \gg 3$
+		\Comment{$+\tfrac{3}{4}\,current$ $\;\to$ bias point $+\tfrac{3}{4}\pi$}
+		\State $\textit{sample}[1] \gets (current \times (-1)) \gg 3$
+		\Comment{$-\tfrac{1}{4}\,current$ $\;\to$ bias point $-\tfrac{1}{4}\pi$}
+		\Else
+		\State $\textit{sample}[0] \gets (current \times (-3)) \gg 3$
+		\Comment{$-\tfrac{3}{4}\,current$ $\;\to$ bias point $-\tfrac{3}{4}\pi$}
+		\State $\textit{sample}[1] \gets (current \times (+1)) \gg 3$
+		\Comment{$+\tfrac{1}{4}\,current$ $\;\to$ bias point $+\tfrac{1}{4}\pi$}
+		\EndIf
+		\State $\textit{previous} \gets (3 \times \textit{current} + \textit{previous} + 2) \gg 2$
+		\Comment{with damping}
+		\State $\textit{phase} \gets 2 - \textit{phase}$
+		\State \textbf{output} $\textit{sample}[0],\ \textit{sample}[1]$
+		\Comment{add Serrodyne ramp and output to DAC}
+		\EndIf
+		\EndFunction
+	\end{algorithmic}
+	\caption{Pseudocode for controlling the scale factor of the current two bias points while accounting for the values driven previously. Pseudocode for the optimal scale factor modulation algorithm using Q6.2 fixed-point arithmetic. The function is called once per pair of DAC samples, alternating between the two half-cycles of the four-step bias sequence (\ref{eq:bias_order}). Arithmetic right shift~(\texttt{>>}) provides floor division, avoiding the symmetric rounding that degrades resolution (Section~4.3).}
+	\label{alg:scale_factor}
+\end{figure}
 
 Another possible approach would be to simply execute the control loop once every four samples. This results in very straightforward implementation, which apriori determines all four drive levels and then applies them. However, main drawback of this solution is that only two of four bias points from (\ref{eq:bias_order}) are usable for both scale factor and rotation calculation. This results from the dependence of the rotation measurement accuracy on the scale factor being controlled between each consecutive bias points pair. A detailed analysis of this matter remains a subject for further work.
 
