@@ -47,7 +47,7 @@
 \citation{ulversoy2010software,liu2022impact}
 \citation{lefevre1993fiber}
 \newlabel{eq:bias_order}{{4}{5}{Modulation scheme - closed--loop operation}{equation.3.4}{}}
-\newlabel{eq:bias_order@cref}{{[equation][4][]4}{[1][5][]5}}
+\newlabel{eq:bias_order@cref}{{[equation][4][]4}{[1][4][]5}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Modulator hardware architecture}{5}{section.4}\protected@file@percent }
 \newlabel{arch:analog}{{i}{5}{Modulator hardware architecture}{Item.1}{}}
 \newlabel{arch:analog@cref}{{[enumi][1][]i}{[1][5][]5}}
@@ -60,55 +60,55 @@
 \newlabel{fig:dedicated_gain_stage}{{5}{6}{Modulator with a dedicated analog gain stage. MCU/DSP outputs a fixed--scale digital waveform, which directly drives a DAC with $n$--bit resolution. Then, before reaching the electro--optic actuator, the scale factor is applied by a programmable gain amplifier (PGA), or a custom analog gain stage, driven with $m$--bit word. The resulting waveform is scale--adjusted}{figure.caption.5}{}}
 \newlabel{fig:dedicated_gain_stage@cref}{{[figure][5][]5}{[1][5][]6}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Software--defined solution - all--digital variant}{6}{subsection.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces All--digital modulator consists of minimal number of electronic components. In some applications this can simply be a DAC alone.}}{6}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:all_digital}{{6}{6}{All--digital modulator consists of minimal number of electronic components. In some applications this can simply be a DAC alone}{figure.caption.6}{}}
-\newlabel{fig:all_digital@cref}{{[figure][6][]6}{[1][6][]6}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Voltage reference}{7}{subsubsection.4.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces All--digital modulator consists of minimal number of electronic components. In some applications this can simply be a DAC alone.}}{7}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:all_digital}{{6}{7}{All--digital modulator consists of minimal number of electronic components. In some applications this can simply be a DAC alone}{figure.caption.6}{}}
+\newlabel{fig:all_digital@cref}{{[figure][6][]6}{[1][7][]7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Hardware architecture comparison}{7}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces High-level comparison between mixed and all--digital architectures.}}{7}{table.caption.7}\protected@file@percent }
+\newlabel{tab:comparison}{{1}{7}{High-level comparison between mixed and all--digital architectures}{table.caption.7}{}}
+\newlabel{tab:comparison@cref}{{[table][1][]1}{[1][7][]7}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Voltage reference}{7}{subsubsection.4.3.1}\protected@file@percent }
 \newlabel{eq:minimum_reference_voltage}{{5}{7}{Voltage reference}{equation.4.5}{}}
 \newlabel{eq:minimum_reference_voltage@cref}{{[equation][5][]5}{[1][7][]7}}
-\newlabel{eq:reference_voltage_ceil}{{6}{7}{Voltage reference}{equation.4.6}{}}
-\newlabel{eq:reference_voltage_ceil@cref}{{[equation][6][]6}{[1][7][]7}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Drive accuracy and quantization error}{7}{subsubsection.4.2.2}\protected@file@percent }
-\newlabel{eq:dac_voltage_resolution}{{7}{7}{Drive accuracy and quantization error}{equation.4.7}{}}
-\newlabel{eq:dac_voltage_resolution@cref}{{[equation][7][]7}{[1][7][]7}}
-\newlabel{eq:relative_scale_factor_error}{{8}{7}{Drive accuracy and quantization error}{equation.4.8}{}}
-\newlabel{eq:relative_scale_factor_error@cref}{{[equation][8][]8}{[1][7][]7}}
-\newlabel{eq:error}{{9}{7}{Drive accuracy and quantization error}{equation.4.9}{}}
-\newlabel{eq:error@cref}{{[equation][9][]9}{[1][7][]7}}
+\newlabel{eq:reference_voltage_ceil}{{6}{8}{Voltage reference}{equation.4.6}{}}
+\newlabel{eq:reference_voltage_ceil@cref}{{[equation][6][]6}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}Drive accuracy and quantization error}{8}{subsubsection.4.3.2}\protected@file@percent }
+\newlabel{eq:dac_voltage_resolution}{{7}{8}{Drive accuracy and quantization error}{equation.4.7}{}}
+\newlabel{eq:dac_voltage_resolution@cref}{{[equation][7][]7}{[1][8][]8}}
+\newlabel{eq:relative_scale_factor_error}{{8}{8}{Drive accuracy and quantization error}{equation.4.8}{}}
+\newlabel{eq:relative_scale_factor_error@cref}{{[equation][8][]8}{[1][8][]8}}
+\newlabel{eq:error}{{9}{8}{Drive accuracy and quantization error}{equation.4.9}{}}
+\newlabel{eq:error@cref}{{[equation][9][]9}{[1][8][]8}}
 \newlabel{eq:error_example}{{10}{8}{Drive accuracy and quantization error}{equation.4.10}{}}
-\newlabel{eq:error_example@cref}{{[equation][10][]10}{[1][7][]8}}
-\newlabel{eq:drive_shift_error}{{11}{8}{Drive accuracy and quantization error}{equation.4.11}{}}
-\newlabel{eq:drive_shift_error@cref}{{[equation][11][]11}{[1][8][]8}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Precision estimation and impact}{8}{section.5}\protected@file@percent }
-\newlabel{sec:precision_estimation_and_impact}{{5}{8}{Precision estimation and impact}{section.5}{}}
-\newlabel{sec:precision_estimation_and_impact@cref}{{[section][5][]5}{[1][8][]8}}
-\newlabel{eq:phase_shift_difference}{{12}{8}{Precision estimation and impact}{equation.5.12}{}}
-\newlabel{eq:phase_shift_difference@cref}{{[equation][12][]12}{[1][8][]8}}
-\citation{lefevre1993fiber}
+\newlabel{eq:error_example@cref}{{[equation][10][]10}{[1][8][]8}}
+\newlabel{eq:drive_shift_error}{{11}{9}{Drive accuracy and quantization error}{equation.4.11}{}}
+\newlabel{eq:drive_shift_error@cref}{{[equation][11][]11}{[1][8][]9}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Precision estimation and impact}{9}{section.5}\protected@file@percent }
+\newlabel{sec:precision_estimation_and_impact}{{5}{9}{Precision estimation and impact}{section.5}{}}
+\newlabel{sec:precision_estimation_and_impact@cref}{{[section][5][]5}{[1][9][]9}}
+\newlabel{eq:phase_shift_difference}{{12}{9}{Precision estimation and impact}{equation.5.12}{}}
+\newlabel{eq:phase_shift_difference@cref}{{[equation][12][]12}{[1][9][]9}}
 \newlabel{eq:incident_power}{{13}{9}{Precision estimation and impact}{equation.5.13}{}}
-\newlabel{eq:incident_power@cref}{{[equation][13][]13}{[1][8][]9}}
+\newlabel{eq:incident_power@cref}{{[equation][13][]13}{[1][9][]9}}
 \newlabel{eq:cosine_linearization}{{14}{9}{Precision estimation and impact}{equation.5.14}{}}
 \newlabel{eq:cosine_linearization@cref}{{[equation][14][]14}{[1][9][]9}}
-\newlabel{eq:difference}{{15}{9}{Precision estimation and impact}{equation.5.15}{}}
-\newlabel{eq:difference@cref}{{[equation][15][]15}{[1][9][]9}}
-\newlabel{eq:difference_generic}{{16}{9}{Precision estimation and impact}{equation.5.16}{}}
-\newlabel{eq:difference_generic@cref}{{[equation][16][]16}{[1][9][]9}}
+\citation{lefevre1993fiber}
+\newlabel{eq:difference}{{15}{10}{Precision estimation and impact}{equation.5.15}{}}
+\newlabel{eq:difference@cref}{{[equation][15][]15}{[1][9][]10}}
+\newlabel{eq:difference_generic}{{16}{10}{Precision estimation and impact}{equation.5.16}{}}
+\newlabel{eq:difference_generic@cref}{{[equation][16][]16}{[1][10][]10}}
 \@writefile{toc}{\contentsline {section}{\numberline {6}Algorithm design}{10}{section.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Naive implementation}{10}{subsection.6.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.1}Number of samples considered}{10}{subsubsection.6.1.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.2}Drive symmetry}{10}{subsubsection.6.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.3}Rounding factor}{10}{subsubsection.6.1.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Example of the possible difference between the intended and actual drive values in the context of applying mathematical rounding method.}}{11}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:snippet_rounding}{{7}{11}{Example of the possible difference between the intended and actual drive values in the context of applying mathematical rounding method}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {6.1.3}Rounding factor}{11}{subsubsection.6.1.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Example of the possible difference between the intended and actual drive values in the context of applying mathematical rounding method.}}{11}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:snippet_rounding}{{7}{11}{Example of the possible difference between the intended and actual drive values in the context of applying mathematical rounding method}{figure.caption.8}{}}
 \newlabel{fig:snippet_rounding@cref}{{[figure][7][]7}{[1][11][]11}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Modulation pattern acquired using \textit  {Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi $.}}{11}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:sdk}{{8}{11}{Modulation pattern acquired using \textit {Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi $}{figure.caption.8}{}}
-\newlabel{fig:sdk@cref}{{[figure][8][]8}{[1][11][]11}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Optimal implementation}{11}{subsection.6.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Pseudocode for controlling the scale factor for the current two bias points while accounting for the values driven previously. It is implemented using Q6.2 fixed--point format, for which rounding towards $-\inf $ is a native behavior.}}{12}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:snippet_implementation}{{9}{12}{Pseudocode for controlling the scale factor for the current two bias points while accounting for the values driven previously. It is implemented using Q6.2 fixed--point format, for which rounding towards $-\inf $ is a native behavior}{figure.caption.9}{}}
-\newlabel{fig:snippet_implementation@cref}{{[figure][9][]9}{[1][12][]12}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusions and further work}{12}{section.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Modulation pattern acquired using \textit  {Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi $.}}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:sdk}{{8}{12}{Modulation pattern acquired using \textit {Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi $}{figure.caption.9}{}}
+\newlabel{fig:sdk@cref}{{[figure][8][]8}{[1][12][]12}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Optimal implementation}{12}{subsection.6.2}\protected@file@percent }
 \bibdata{references.bib}
 \bibcite{culshaw2006optical}{{1}{2006}{{Culshaw}}{{}}}
 \bibcite{bergh1984overview}{{2}{1984}{{Bergh et~al.}}{{Bergh, Lefevre, and Shaw}}}
@@ -116,6 +116,11 @@
 \bibcite{post1967sagnac}{{4}{1967}{{Post}}{{}}}
 \bibcite{ma2020configuration}{{5}{2020}{{Ma et~al.}}{{Ma, Song, Jin, He, and Zio}}}
 \bibcite{liadvances}{{6}{}{{Li et~al.}}{{Li, Wang, Wang, Pan, Xu, Jin, Zhang, Gao, Zheng, and Song}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Pseudocode for controlling the scale factor for the current two bias points while accounting for the values driven previously. It is implemented using Q6.2 fixed--point format, for which rounding towards $-\inf $ is a native behavior.}}{13}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:snippet_implementation}{{9}{13}{Pseudocode for controlling the scale factor for the current two bias points while accounting for the values driven previously. It is implemented using Q6.2 fixed--point format, for which rounding towards $-\inf $ is a native behavior}{figure.caption.10}{}}
+\newlabel{fig:snippet_implementation@cref}{{[figure][9][]9}{[1][12][]13}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusions and further work}{13}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}References}{13}{section.8}\protected@file@percent }
 \bibcite{smailov2026fiber}{{7}{2026}{{Smailov et~al.}}{{Smailov, Tashtay, Komada, Nussupov, Zhunussov, Batyrgaliyev, Naubetov, Amir, Sekenov, and Yerezhep}}}
 \bibcite{tashtay2025fiber}{{8}{2025}{{Tashtay et~al.}}{{Tashtay, Smailov, Naubetov, Sabibolda, Nussupov, Kashkimbayeva, Mailybayev, and Batyrgaliyev}}}
 \bibcite{niespodziany2021detector}{{9}{2021}{{Niespodziany et~al.}}{{Niespodziany, Kurzych, and Dudek}}}
@@ -130,7 +135,6 @@
 \bibcite{wang2012method}{{18}{2012}{{Wang et~al.}}{{Wang, Wang, and Zhao}}}
 \bibcite{li2026analysis}{{19}{2026}{{Li et~al.}}{{Li, Jin, Wang, Liu, Yao, Pan, Wang, and Song}}}
 \bibcite{salvestrini2011analysis}{{20}{2011}{{Salvestrini et~al.}}{{Salvestrini, Guilbert, Fontana, Abarkan, and Gille}}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}References}{13}{section.8}\protected@file@percent }
 \bibcite{ulversoy2010software}{{21}{2010}{{Ulversoy}}{{}}}
 \bibcite{liu2022impact}{{22}{2022}{{Liu et~al.}}{{Liu, Zhang, and Zhao}}}
 \newlabel{LastPage}{{7}{14}{Conclusions and further work}{page.14}{}}
