@@ -139,13 +139,17 @@ $^{2}$ \quad Warsaw University of Technology; przemyslaw.rokita@pw.edu.pl\\
 \section{Introduction}
 iFOG (Interferometric Fibre Optic Gyroscope \cite{culshaw2006optical, bergh1984overview}) concept is based on the Sagnac effect, discovered in 1913 \cite{sagnac1913ether, post1967sagnac}. Over the years, its design has been implemented and iterated multiple times, making it well refined. However, the limits which hold the development back are constantly pushed forward as technology evolves \cite{ma2020configuration}. This allows for better precision, miniaturized size, lower power consumption (i.e. optimization for SWaP-C), etc. At the same time, the ever progressing industry finds new and more strict applications for the gyroscopes, setting the requirements bar even higher. Such a context drives the already existing designs to be tested and optimized in every possible aspect \cite{liadvances, smailov2026fiber, tashtay2025fiber, niespodziany2021detector}. This applies equally to all the optical and electro--optic components, to the electronics, and to the driving software.
 
-A crucial part of the iFOG control system is the modulator. In open--loop operation the system is fundamentally limited: the cosine response of the Sagnac interferometer is symmetric around zero phase shift, rendering rotation--direction detection impossible and sensitivity negligible near the resting point. The adoption of closed--loop operation, pioneered and comprehensively described by Lefevre \cite{lefevre1993fiber} and further consolidated by Pavlath \cite{pavlath1996closed}, resolved these limitations by biasing the optical circuit at points of maximum sensitivity and forming a continuous feedback loop. Subsequent studies have investigated and refined the feedback control characteristics and their parameter optimisation in depth \cite{ccelikel2009design, khoshki2014investigation, yan2021research}.
+A crucial part of the iFOG control system is the modulator. In open--loop operation the system is fundamentally limited: the cosine response of the Sagnac interferometer is symmetric around zero phase shift, rendering rotation--direction detection impossible and sensitivity negligible near the resting point. The adoption of closed--loop operation, pioneered and comprehensively described by Lefevre \cite{lefevre1993fiber} and further consolidated by Pavlath \cite{pavlath1996closed}, resolved these limitations by biasing the optical circuit at points of maximum sensitivity and forming a continuous feedback loop. Subsequent studies have investigated and refined the feedback control characteristics and their parameter optimisation in depth \cite{skalsky2021scale, yan2021research}.
 
-The choice of modulation scheme is central to the performance of the closed--loop modulator. The widely adopted four--step modulation simultaneously enables rotation measurement and scale--factor tracking, allowing the control loop to compensate for the combined gain drift of all electro--optic and electronic components along the signal path \cite{wang2012method, li2026analysis}. More recently, six--state modulation schemes have been proposed as a means of further reducing electrical crosstalk and improving gyroscope accuracy \cite{zhang2018six, zhang2024six}. The electro--optic phase modulator itself is a known source of long--term drift due to the DC bias dependence of LiNbO\textsubscript{3}--based Mach--Zehnder structures \cite{salvestrini2011analysis}, which reinforces the need for robust, continuously adaptive control.
+The choice of modulation scheme is central to the performance of the closed--loop modulator. The widely adopted four--step modulation simultaneously enables rotation measurement and scale--factor tracking, allowing the control loop to compensate for the combined gain drift of all electro--optic and electronic components along the signal path \cite{li2026analysis}. More recently, six--state modulation schemes have been proposed as a means of further reducing electrical crosstalk and improving gyroscope accuracy \cite{zhang2018six, zhang2024six}. The electro--optic phase modulator itself is a known source of long--term drift due to the DC bias dependence of LiNbO\textsubscript{3}--based Mach--Zehnder structures \cite{teng2023arbitrary}, which reinforces the need for robust, continuously adaptive control.
 
-From a hardware perspective, early closed--loop implementations relied on mixed analog--digital architectures, in which a digital processing core drives a digital--to--analog converter (DAC) followed by a dedicated programmable gain amplifier (PGA) that applies the scale factor on the analog side \cite{lefevre1993fiber}. While this separation simplifies certain aspects of control loop design, the analog gain stage introduces its own nonlinearities, bandwidth limitations, and additional electromagnetic interference sources. An alternative is to eliminate the dedicated gain stage entirely by applying the scale factor in the digital domain before the DAC, an approach aligned with the broader paradigm of software--defined systems \cite{ulversoy2010software, liu2022impact}, in which maximum flexibility and reduced hardware complexity are achieved by migrating functionality from dedicated analog circuitry to programmable digital logic and software.
+From a hardware perspective, early closed--loop implementations relied on mixed analog--digital architectures, in which a digital processing core drives a digital--to--analog converter (DAC) followed by a dedicated programmable gain amplifier (PGA) that applies the scale factor on the analog side \cite{lefevre1993fiber}. While this separation simplifies certain aspects of control loop design, the analog gain stage introduces its own nonlinearities, bandwidth limitations, and additional electromagnetic interference sources. An alternative is to eliminate the dedicated gain stage entirely by applying the scale factor in the digital domain before the DAC, an approach aligned with the broader paradigm of software--defined systems \cite{liu2022impact}, in which maximum flexibility and reduced hardware complexity are achieved by migrating functionality from dedicated analog circuitry to programmable digital logic and software.
 
-Despite the demonstrated feasibility of the all--digital architecture, a detailed mathematical treatment that exposes the structural properties of the modulation algorithm and enables pure--software optimisations of the resulting digital implementation has not been presented in the literature. This paper addresses that gap. It takes a closer look at the all--digital implementation of the modulator subsystem~--- in particular its electronic architecture and the algorithm controlling it. Mathematical analysis is conducted to allow for pure--software optimisations, and an exemplary implementation is proposed to fully utilise the offered capabilities.
+Despite the demonstrated feasibility of the all--digital architecture, a detailed mathematical treatment that exposes the structural properties of the modulation algorithm and enables pure--software optimisations of the resulting digital implementation has not been presented in the literature. This paper addresses that gap with the following contributions:
+\begin{itemize}
+	\item A mathematical derivation showing that the scale factor feedback signal depends on four consecutive drive samples rather than two --- a non--obvious structural property with direct consequences for algorithm correctness.
+	\item An optimal fixed--point modulation algorithm that exploits this property and recovers one bit of effective DAC resolution through correct sample accounting and asymmetric rounding.
+\end{itemize}
 
 \section{Principle of operation - open--loop configuration}
 The light source of an iFOG generates a beam, which is ideally split in a 50/50 ratio. These halves enter a loop of a relatively long fiber through each of its ends. The fiber length $L$ determines the light transit time $\tau$ through it (\ref{eq:transit_time}), where $n$ is the refraction coefficient, affecting light speed in the medium.
@@ -177,7 +181,7 @@ This has been depicted in Figure~\ref{fig:fog}, where both halves enter the loop
 \end{figure}
 
 \noindent
-Equation~(\ref{eq:response}), depicted in Figure~\ref{fig:response}, is the optical circuit response function \cite{babu2016digital}. It describes how the measured light intensity depends on the total phase shift of the interfering light.
+Equation~(\ref{eq:response}), depicted in Figure~\ref{fig:response}, is the optical circuit response function \cite{song2023advanced}. It describes how the measured light intensity depends on the total phase shift of the interfering light.
 
 \begin{equation}
 	P(\Delta\phi) = \frac{P_0}{2} \cdot (1 + cos(\Delta\phi))
@@ -195,7 +199,7 @@ Equation~(\ref{eq:response}), depicted in Figure~\ref{fig:response}, is the opti
 When the circuit is at rest ($\omega = 0 \rightarrow \Delta\phi = 0$), the operating point resides at peak intensity $P_0$. Non--zero rotation results in phase shift which moves the operating point according to rotation rate and its direction, decreasing the measured intensity. Two problems are linked with this \textit{open--loop} operation \cite{lefevre1993fiber}. Firstly, intensity drop alone does not allow for determining rotation direction — the response function is symmetrical. Secondly, in the resting region, the slope is flat, thus the sensitivity is zero. With greater rotation rate, the slope becomes more steep, reaching maximum sensitivity at $\Delta\phi = \pm\frac{\pi}{2}$, but then decreases again. Both issues are resolved with \textit{closed--loop} operation described in the following section.
 
 \section{Modulation scheme - closed--loop operation}
-In \textit{closed--loop} operation \cite{lefevre1993fiber, ccelikel2009design, khoshki2014investigation, yan2021research} the control system biases the optical circuit sequentially in four predefined points $\Delta\phi \in \{+\frac{3}{2}\pi, -\frac{1}{2}\pi, -\frac{3}{2}\pi, +\frac{1}{2}\pi\}$, utilizing \textit{four--step} modulation \cite{zhang2024six, zhang2018six}, depicted in Figure~\ref{fig:bias}. This allows for linearizing the response, keeping the circuit at maximum sensitivity and detecting rotation direction.
+In \textit{closed--loop} operation \cite{lefevre1993fiber, skalsky2021scale, yan2021research} the control system biases the optical circuit sequentially in four predefined points $\Delta\phi \in \{+\frac{3}{2}\pi, -\frac{1}{2}\pi, -\frac{3}{2}\pi, +\frac{1}{2}\pi\}$, utilizing \textit{four--step} modulation \cite{zhang2024six, zhang2018six}, depicted in Figure~\ref{fig:bias}. This allows for linearizing the response, keeping the circuit at maximum sensitivity and detecting rotation direction.
 
 \begin{figure}[ht]
 	\centering
@@ -204,7 +208,7 @@ In \textit{closed--loop} operation \cite{lefevre1993fiber, ccelikel2009design, k
 	\label{fig:bias}
 \end{figure}
 
-Compared to \textit{two--step} modulation, this scheme is superior, as it allows for controlling the \textit{scale factor} - an essential parameter for maintaining device performance \cite{wang2012method, li2026analysis}. The modulator injects the mentioned phase shifts by using an electro--optic actuator placed on the fiber path. The amount of applied shift is controlled by an electronic circuit. It performs digital calculations and generates corresponding voltages via a digital--to--analog converter and an electronic front--end. The voltage is linearly translated to phase shift according to the half--wave voltage $V_\pi$ - a parameter of the actuator. Each element in this pipeline is subject to temperature drift and aging effects \cite{salvestrini2011analysis}, which influences the total combined gain. For this reason, continuous calibration is required for maintaining measurement accuracy. It is realized by tracking the scale factor during operation. This allows the control algorithm to know where the desired bias points are in the digital domain, despite their constant drift.
+Compared to \textit{two--step} modulation, this scheme is superior, as it allows for controlling the \textit{scale factor} - an essential parameter for maintaining device performance \cite{li2026analysis}. The modulator injects the mentioned phase shifts by using an electro--optic actuator placed on the fiber path. The amount of applied shift is controlled by an electronic circuit. It performs digital calculations and generates corresponding voltages via a digital--to--analog converter and an electronic front--end. The voltage is linearly translated to phase shift according to the half--wave voltage $V_\pi$ - a parameter of the actuator. Each element in this pipeline is subject to temperature drift and aging effects \cite{teng2023arbitrary}, which influences the total combined gain. For this reason, continuous calibration is required for maintaining measurement accuracy. It is realized by tracking the scale factor during operation. This allows the control algorithm to know where the desired bias points are in the digital domain, despite their constant drift.
 
 \begin{figure}[H]
 	\begin{adjustwidth}{-\extralength}{0cm}
@@ -251,7 +255,7 @@ This paper advocates for an all--digital modulator architecture. Three distinct 
 \end{enumerate}
 
 \noindent
-Firstly - a fully analog variant (\ref{arch:analog}), while feasible, does not comply with today's standards, where information is processed in a digital form. For integration with external systems, an analog--to--digital interface needs to be present anyway. In such case, incorporating an MCU or DSP in the processing loop brings the advantage of performing certain operations on pure data, rather than on analog signals carrying these data. A modern solution shall consist of a digital part for performing mathematical operations and an electronic part for interfacing with the optical circuit - this resembles a classical mixed implementation (\ref{arch:mixed}). It consists of a DAC and a dedicated gain stage. Lastly, in a world of \textit{software--defined} solutions \cite{ulversoy2010software, liu2022impact}, an architecture with the minimum possible amount of electronic components seems to be sound - an all--digital implementation (\ref{arch:digital}). The two latter concepts are described in this section. The all--analog architecture will not be discussed, while a comparison between the two remaining is summarized at the end of this section.
+Firstly - a fully analog variant (\ref{arch:analog}), while feasible, does not comply with today's standards, where information is processed in a digital form. For integration with external systems, an analog--to--digital interface needs to be present anyway. In such case, incorporating an MCU or DSP in the processing loop brings the advantage of performing certain operations on pure data, rather than on analog signals carrying these data. A modern solution shall consist of a digital part for performing mathematical operations and an electronic part for interfacing with the optical circuit - this resembles a classical mixed implementation (\ref{arch:mixed}). It consists of a DAC and a dedicated gain stage. Lastly, in a world of \textit{software--defined} solutions \cite{liu2022impact}, an architecture with the minimum possible amount of electronic components seems to be sound - an all--digital implementation (\ref{arch:digital}). The two latter concepts are described in this section. The all--analog architecture will not be discussed, while a comparison between the two remaining is summarized at the end of this section.
 
 \subsection{Dedicated gain stage - mixed variant}
 A reasonable tradeoff between analog and digital approaches is the architecture proposed in \cite{lefevre1993fiber}. It is composed of a digital part, a DAC at the boundary and a dedicated gain stage on the analog side (PGA - programmable gain amplifier). It has been depicted in Figure~\ref{fig:dedicated_gain_stage}.
@@ -330,7 +334,7 @@ Due to the scale--factor dependence, it will slowly vary over time, but its magn
 \end{equation}
 
 \noindent
-The nominal half--wave voltage $V_\pi = 3.5\,\text{V}$ used below is representative of commercially available integrated optic modulators, such as the MIOC-1550-22-PG offered by Optilab LLC \cite{optilab_mioc}. The worst--case value $V_\pi^{\text{max}} = 4.5\,\text{V}$ accounts for manufacturing tolerance and thermally induced drift over the device's operational lifetime. An exemplary calculation based on these real--world values yields
+The nominal half--wave voltage $V_\pi = 3.5 \text{V}$ used below is representative of commercially available integrated optic modulators, such as the MIOC-1550-22-PG offered by Optilab LLC \cite{optilab_mioc}. The worst--case value $V_\pi^{\text{max}} = 4.5 \text{V}$ accounts for manufacturing tolerance and thermally induced drift over the device's operational lifetime. An exemplary calculation based on these real--world values yields
 
 \begin{equation}
 	\begin{split}
@@ -381,10 +385,7 @@ Table~\ref{tab:comparison} compares the two described architectures.
 
 The quantitative equivalence between the two architectures can be expressed in terms of DAC resolution. In the mixed architecture, the PGA covers the scale factor range but its $m$-bit control word is rarely fully utilized, since the scale factor varies by only a few per cent over the device's lifetime. Even in the most conservative worst case -- where the operating point sits at 50\% of the available PGA range -- the effective resolution is at most $(m-1)$ bits. Consequently, increasing the main DAC resolution by one bit ($N_{\text{digital}} = N_{\text{mixed}} + 1$) in the all--digital architecture formally compensates for this loss. This follows directly from (\ref{eq:error}): the quantization error $\Delta\phi_q$ is inversely proportional to $2^N$, so each additional bit halves the error. The range overhead imposed by the full span $S = 3.5\pi$ and margin $M$ appears in both architectures equally -- it is a property of the modulation scheme, not of the choice between mixed and all--digital implementations, as confirmed by the derivation in Section~\ref{sec:drive_accuracy}.
 
-TODO refactor!
-Both architectures have properties, which determine their value in the context of a specific application, in which they shall be evaluated.
-However, in the context of this paper, a general recommendation is proposed - to follow the all--digital approach. This results from two factors. Firstly, this paper already proposes a solution for implementing the biasing part of the more complex modulator, leveling the increased software complexity, which becomes less of a disadvantage. Secondly, the short iteration time is crucial from the perspective of the implementation process. From the point of view of the well established process of embedded systems engineering, this usually comes as a tradeoff - flexibility ath the price of more expensive hardware, however in this case the BOM consists of less elements, thus in gerenal shall be less expensive. It also opens the possibilities for further software--only optimizations. This is especially valid in the era of AI, which copes with software engineering more easily than with hardware, or mixed applications.
-This obviously applies when there are no other - application specific - requirements, which favor the mixed architecture.
+The two architectures are therefore equivalent in modulation performance when the all--digital DAC is selected with one additional bit of resolution. The motivation for the all--digital approach is twofold. First, the availability of high--precision, wide--bandwidth DACs has reached the point where a single component can satisfy requirements that previously necessitated a dedicated analogue gain stage. Removing the PGA also removes its associated error sources: gain drift with temperature (typically tens to hundreds of ppm/$^\circ$C), output offset voltage, and an additional noise contribution that degrades the system SNR relative to a single well--characterised DAC. Second, and more importantly for this paper, placing the scale factor entirely in the digital domain enables software--only optimisations that are structurally impossible in the mixed architecture — the algorithm derived in the following sections being a direct example. The mixed architecture remains preferable only in high--end applications where the combined requirements on bandwidth, SNR, or linearity cannot be satisfied by a single DAC component.
 
 \section{Precision estimation and impact}
 \label{sec:precision_estimation_and_impact}
@@ -453,6 +454,31 @@ Three pitfalls arise from overlooking details of the derivation in Section~\ref{
 \subsubsection{Number of samples considered}
 The modulation algorithm is one of the building blocks of the control loop implemented in the device. Since the scale factor feedback signal is obtained by comparing two consecutive intensity levels (\ref{eq:difference}), an intuitive conclusion follows, that the control loop shall operate at the rate corresponding to the period of two samples. While being correct, this assumption requires additional constraints, otherwise it leads to a naive and incorrect solution. From (\ref{eq:difference_generic}) it is clear, that the feedback signal depends on four adjacent samples, not two. Without the conducted derivation this would not be immediately obvious. A naive algorithm only considering one sample pair could easily lead to control loop oscillations and performance degradation. A correct solution is to always account for the recent two drive values, when calculating the following two.
 
+A concrete comparison illustrates the cost. Using the same values as in Section~\ref{sec:optimal_impl} (previous pair driven with $\textit{scaleFactor}_{4n-2} = 160$, intended $\textit{SF} = 164$, Q0.8 fixed--point with arithmetic right shift), the history pair is
+
+\begin{equation}
+	\textit{dac}[4n-2] = (160 \times (+3)) \gg 4 = 30, \quad
+	\textit{dac}[4n-1] = (160 \times (-1)) \gg 4 = -10 \text{.}
+\end{equation}
+
+\noindent
+A naive algorithm computes the current pair independently, using the intended scale factor directly:
+
+\begin{equation}
+	\textit{dac}[4n+0]_{\text{naive}} = (164 \times (-3)) \gg 4 = -31, \quad
+	\textit{dac}[4n+1]_{\text{naive}} = (164 \times (+1)) \gg 4 = +10 \text{.}
+\end{equation}
+
+\noindent
+The resulting effective drive over all four samples is
+
+\begin{equation}
+	((+10) - (-10)) - ((-31) - (30)) = 81 \quad [\Delta\phi_{v}] \text{,}
+\end{equation}
+
+\noindent
+while the intended scale factor of 164 requires $164 / 2 = 82\,[\Delta\phi_v]$. The error is exactly one lsb. The optimal algorithm derived in Section~\ref{sec:optimal_impl} recovers this lsb by adjusting the current pair to compensate for the previously driven values.
+
 \subsubsection{Drive symmetry}
 The intended drive values between samples $n$ and $n+2$ are symmetrical, i.e. they differ in sign, but have identical amplitude. However, for an actual signal driven with a DAC, this assumption falls short. This is due to the discrete nature of a DAC. In an ideal scenario, a symmetric drive would be desired, but this assumes perfectly controlled amplitude. When the amplitude is discretized, the most reasonable solution is to utilize as much of the resolution, while keeping the drive signals symmetrical as a second priority. This allows for having a $1 [lsb]$ amplitude difference, which results in phase shift control accuracy of a single lsb. Otherwise, the effective resolution would be lowered by one bit - amplitude of the effective phase shift would correspond to
 
@@ -480,26 +506,27 @@ If the algorithm rounds fractional values symmetrically, it will lead to the sam
 \begin{figure}[ht]
 	\centering
 	{\small\begin{verbatim}
-// intended half-wave voltage in DAC units [lsb]
-uint8_t scaleFactor = 14u; 
+// Q0.8 scale factor (8-bit unsigned, V_pi/V_ref * 256)
+uint8_t scaleFactor = 168u;
 
-// calculated DAC drive values
-int8_t dac[4n+0] = scaleFactor *  0.75 =  10.5 =>  11;
-int8_t dac[4n+1] = scaleFactor * -0.25 = -3.5  =>  -4;
-int8_t dac[4n+2] = scaleFactor * -0.75 = -10.5 => -11;
-int8_t dac[4n+3] = scaleFactor *  0.75 =  3.5  =>   4;
+// calculated DAC drive values (mathematical / symmetric rounding)
+// coefficients 3/16 = 0.1875 and 1/16 = 0.0625  (Q0.2 >> 4 = Q2.(N-2))
+int8_t dac[4n+0] = scaleFactor * 0.1875 =  31.5 =>  32;
+int8_t dac[4n+1] = scaleFactor *-0.0625 = -10.5 => -11;
+int8_t dac[4n+2] = scaleFactor *-0.1875 = -31.5 => -32;
+int8_t dac[4n+3] = scaleFactor * 0.0625 =  10.5 =>  11;
     \end{verbatim}}
 	\caption{Example of the possible difference between the intended and actual drive values in the context of applying mathematical rounding method.}
 	\label{fig:snippet_rounding}
 \end{figure}
 
 \noindent
-In effect the resulting drive does not always correspond to the intended difference, even though it is calculated in $\Delta\phi_{v}$ domain. In the presented example the result is $30$ while the intended scale factor indicates it shall be $28$ (effective difference for Equation~\ref{eq:difference_generic}):
+In effect the resulting drive does not always correspond to the intended difference, even though it is calculated in $\Delta\phi_{v}$ domain. In the presented example the result is $86$ while the intended scale factor indicates it shall be $84$ (effective difference for Equation~\ref{eq:difference_generic}):
 
 \begin{equation}
 	\begin{split}
-		((4) - (-4)) - ((-11) - (11))         & = 30 \quad [\Delta\phi_{v}] \\
-		((3.5) - (-3.5)) - ((-10.5) - (10.5)) & = 28 \quad [\Delta\phi_{v}]
+		((11) - (-11)) - ((-32) - (32))         & = 86 \quad [\Delta\phi_{v}] \\
+		((10.5) - (-10.5)) - ((-31.5) - (31.5)) & = 84 \quad [\Delta\phi_{v}]
 	\end{split}
 \end{equation}
 
@@ -508,43 +535,44 @@ Additional problem is that this only happens at the level of the least significa
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=0.5\linewidth]{img/sdk.png}
-	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1\,MHz, corresponding to a fiber loop length of $L \approx 417\,\text{m}$ — characteristic of tactical to navigation grade iFOGs. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
+	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1 MHz, corresponding to a fiber loop length of $L \approx 417 \text{m}$ — characteristic of tactical to navigation grade iFOGs. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
 	\label{fig:sdk}
 \end{figure}
 
 A correct implementation must address all three pitfalls simultaneously, as described next.
 
 \subsection{Optimal implementation}
+\label{sec:optimal_impl}
 Correct implementation, presented in the snippet in Figure~\ref{fig:snippet_implementation}, accommodates the mentioned pitfalls. It controls four recent samples at all times and it selects a rounding method, which has two advantages. Firstly, it is correct in terms of modulating with the accuracy of a single lsb. Secondly, it is implementation--efficient. It utilizes the property of U2 representation, which always rounds values towards $-\inf$ (negative infinity), resembling mathematical $floor$ operation.
 The implementation also uses fixed--point arithmetic to perform calculations with fractional precision. The exemplary format used is Q6.2, where the values $\pm\frac{1}{4}$ and $\pm\frac{3}{4}$ are simply expressed as integers $\pm1$ and $\pm3$. For the final result the fractional bits are dropped using right--shift operation. It has to be noted, that fixed--point arithmetic is an optimal choice for this implementation, as the algorithm does not deal with values of high dynamic range and numerical determinism is of paramount importance for it. Moreover, a floating--point format would utilize more resources - both in the context of performing operations (addition, multiplication, etc.) and also for value storage (it requires additional bits for storing both mantissa and exponent).
 
 \begin{figure}[ht]
 	\centering
 	{\small\begin{verbatim}
-{ // Already driven sample pair [4n-2, 4n-1] (History)
-uint8_t scaleFactor[4n-2] = 13; // previous scale factor value
+{ // Already driven sample pair [4n-2, 4n-1] (History), Q0.8 scale factor
+uint8_t scaleFactor[4n-2] = 160u; // previous scale factor value
 
-int8_t dac[4n-2] = (scaleFactor[4n-2] *  0x3) >> 2 = 9;
-int8_t dac[4n-1] = (scaleFactor[4n-2] * -0x1) >> 2 = -4;
+int8_t dac[4n-2] = (scaleFactor[4n-2] *  0x3) >> 4 = 30;
+int8_t dac[4n-1] = (scaleFactor[4n-2] * -0x1) >> 4 = -10;
 }
 
 { // Next sample pair [4n+0, 4n+1]
-uint8_t scaleFactorIntended[4n+0] = 14u; // current intended scale factor
+uint8_t scaleFactorIntended[4n+0] = 164u; // current intended scale factor
 uint8_t scaleFactor[4n+0] = // consideration of the previous value
-    (2 * scaleFactorIntended[4n+0]) - scaleFactor[4n-2];
+    (2 * scaleFactorIntended[4n+0]) - scaleFactor[4n-2]; // = 168
 
-int8_t dac[4n+0] = (scaleFactor[4n+0] * -0x3) >> 2 = -12;
-int8_t dac[4n+1] = (scaleFactor[4n+0] *  0x1) >> 2 = 3;
+int8_t dac[4n+0] = (scaleFactor[4n+0] * -0x3) >> 4 = -32;
+int8_t dac[4n+1] = (scaleFactor[4n+0] *  0x1) >> 4 =  10;
 }
     \end{verbatim}}
-	\caption{Example of driving next two samples with consideration of the previous pair. The history is given in the first brackets. Next samples are calculated with the currently intended scale factor value and the already driven samples. Number format used is Q6.2 fixed--point format, for which rounding towards $-\inf$ is native behavior.}
+	\caption{Example of driving next two samples with consideration of the previous pair. The history is given in the first brackets. Next samples are calculated with the currently intended scale factor value and the already driven samples. Scale factor uses Q0.8 unsigned fixed--point format; bias coefficients use Q0.2 (integers $\pm3$, $\pm1$). Arithmetic right shift (\texttt{>>~4}) provides floor division, native to U2 representation.}
 	\label{fig:snippet_implementation}
 \end{figure}
 
 In this example the effective drive corresponds to the scale factor intended for the latter two bias points. The previous drive pair also had to be accounted for, to get the outcome
 
 \begin{equation}
-	((3) - (-4)) - ((-12) - (9)) = 28 \quad [\Delta\phi_{v}] \text{.}
+	((10) - (-10)) - ((-32) - (30)) = 82 \quad [\Delta\phi_{v}] \text{.}
 \end{equation}
 
 \noindent The following pseudocode allows for implementing the proposed algorithm:
@@ -553,45 +581,54 @@ In this example the effective drive corresponds to the scale factor intended for
 	\begin{algorithmic}[1]
 		\Statex \textbf{Scale--factor format:} unsigned fixed--point Q0.N;
 		\Statex \textbf{Bias coefficients format:} signed fixed--point Q0.2;
-		\Statex \textbf{Bias coefficients:} $\pm3$ and $\pm1$ encode $\pm\tfrac{3}{4}$ and $\pm\tfrac{1}{4}$ respectively;
-		\Statex \textbf{Sample format:} signed fixed--point Q1.(N-1) (N-bit word, for N-bit DAC);
+		\Statex \textbf{Bias coefficients:} $\pm3$ and $\pm1$ encode $\pm\frac{3}{4}$ and $\pm\frac{1}{4}$ respectively;
+		\Statex \textbf{Sample format:} signed fixed--point Q2.(N-2) (N-bit word, for N-bit DAC);
 		\Statex \textbf{Persistent state:}
 		\State $\textit{state} \gets 0$ \Comment{0: initial half--cycle; 1: first half-cycle pair; 2: second half-cycle pair;}
 		\State $\textit{previous} \gets 0$ \Comment{scale factor used for previous pair}
 		\Statex
 		\Function{ComputePair}{$\textit{intendedSF}$} \Comment{called once per two DAC samples}
 		\If{$\textit{state} = 0$}
-		\State $\textit{previous} \gets \textit{intendedSF} \div 2$
+		\State $\textit{previous} \gets \textit{intendedSF}$
 		\State $\textit{state} \gets 1$
-		\Else
-		\State $current \gets \textit{intendedSF} - \textit{previous}$
+		\EndIf
+		\State $current \gets 2 \times \textit{intendedSF} - \textit{previous}$
 		\If{$\textit{phase} = 1$}
-		\State $\textit{sample}[0] \gets (current \times (+3)) \gg 3$
-		\Comment{$+\tfrac{3}{4}\,current$ $\;\to$ bias point $+\tfrac{3}{4}\pi$}
-		\State $\textit{sample}[1] \gets (current \times (-1)) \gg 3$
-		\Comment{$-\tfrac{1}{4}\,current$ $\;\to$ bias point $-\tfrac{1}{4}\pi$}
+		\State $\textit{sample}[0] \gets (current \times (+3)) \gg 4$
+		\Comment{bias point $+\frac{3}{2}\pi$}
+		\State $\textit{sample}[1] \gets (current \times (-1)) \gg 4$
+		\Comment{bias point $-\frac{1}{2}\pi$}
 		\Else
-		\State $\textit{sample}[0] \gets (current \times (-3)) \gg 3$
-		\Comment{$-\tfrac{3}{4}\,current$ $\;\to$ bias point $-\tfrac{3}{4}\pi$}
-		\State $\textit{sample}[1] \gets (current \times (+1)) \gg 3$
-		\Comment{$+\tfrac{1}{4}\,current$ $\;\to$ bias point $+\tfrac{1}{4}\pi$}
+		\State $\textit{sample}[0] \gets (current \times (-3)) \gg 4$
+		\Comment{bias point $-\frac{3}{2}\pi$}
+		\State $\textit{sample}[1] \gets (current \times (+1)) \gg 4$
+		\Comment{bias point $+\frac{1}{2}\pi$}
 		\EndIf
 		% \State $\textit{previous} \gets (3 \times \textit{current} + \textit{previous} + 2) \gg 2$
 		\State $\textit{previous} \gets \textit{current}$
 		\State $\textit{phase} \gets 2 - \textit{phase}$
 		\State \textbf{output} $\textit{sample}[0],\ \textit{sample}[1]$
 		\Comment{add Serrodyne ramp before outputting to DAC}
-		\EndIf
 		\EndFunction
 	\end{algorithmic}
-	\caption{Pseudocode for controlling the scale factor of the current two bias points while accounting for the values driven previously. Pseudocode for the optimal scale factor modulation algorithm using Q6.2 fixed-point arithmetic. The function is called once per pair of DAC samples, alternating between the two half-cycles of the four-step bias sequence (\ref{eq:bias_order}). Arithmetic right shift~(\texttt{>>}) provides floor division, avoiding the symmetric rounding that degrades resolution (Section~4.3).}
+	\caption{Pseudocode for the optimal scale factor modulation algorithm. Scale factor uses Q0.N (unsigned N-bit); bias coefficients use Q0.2 ($\pm3$ encodes $\pm\frac{3}{4}$, $\pm1$ encodes $\pm\frac{1}{4}$); sample output uses Q2.$(N-2)$. The function is called once per pair of DAC samples, alternating between the two half-cycles of the four-step bias sequence (\ref{eq:bias_order}). Arithmetic right shift~(\texttt{>>~4}) provides floor division, avoiding the symmetric rounding that degrades resolution (Section~4.3).}
 	\label{alg:scale_factor}
 \end{figure}
 
+\paragraph{Fixed-point format and robustness.}
+The right shift of 4 follows directly from the format chain: a Q0.N scale factor multiplied by a Q0.2 bias coefficient produces a Q0.$(N+2)$ intermediate; shifting to the Q2.$(N-2)$ output format requires dropping $(N+2)-(N-2)=4$ bits, independent of $N$. The intermediate value $\textit{current} = 2 \times \textit{intendedSF} - \textit{previous}$, with both operands in $[0,\, 2^{N}-1]$, spans $[-(2^{N}-1),\, 2^{N+1}-2]$, which exceeds $N$ bits; it must therefore be held in a signed type wider than $N$ bits (e.g.\ \texttt{int16\_t} for $N=8$). The sample output is bounded: for $N=8$, $\textit{current} \in [-255,\, 510]$, so $(\textit{current} \times 3) \gg 4 \in [-48,\, 95]$, safely within \texttt{int8\_t}. No overflow occurs in the output stage provided the intermediate is correctly widened.
+
 Another possible approach would be to simply execute the control loop once every four samples. This results in very straightforward implementation, which apriori determines all four drive levels and then applies them. However, main drawback of this solution is that only two of four bias points from (\ref{eq:bias_order}) are usable for both scale factor and rotation calculation. This results from the dependence of the rotation measurement accuracy on the scale factor being controlled between each consecutive bias points pair. A detailed analysis of this matter remains a subject for further work.
 
+\section{Discussion}
+\label{sec:discussion}
+The one-bit resolution recovery achieved by the optimal algorithm translates directly into a tighter bound on the residual scale-factor error. From (\ref{eq:difference_generic}), the feedback signal $e_{2n+1}$ is controllable with accuracy $\Delta\phi_v$, the phase increment corresponding to one DAC lsb. Recovering the lost bit through the optimal algorithm halves the effective $\Delta\phi_v$, which reduces the minimum residual scale-factor error by half and directly improves scale-factor stability.
+
+The effect on angle random walk (ARW) and bias instability is more indirect. Both quantities are predominantly governed by photon shot noise, relative intensity noise of the light source, and thermally induced phase drift in the fibre coil — noise sources that are independent of digital quantization. The algorithm does not reduce ARW or bias instability in absolute terms, but it ensures the quantization contribution does not add unnecessarily to those noise floors. Quantifying the relative contribution requires measurements on a complete, calibrated iFOG; this is planned as part of the full hardware validation described in Section~\ref{sec:conclusions}.
+
 \section{Conclusions and further work}
-An all--digital hardware architecture was presented and advocated for, as it offers the greatest potential for performance improvements. It is achieved through reduced analog complexity and software--defined flexibility. The key finding of the conducted analysis is that the scale factor feedback signal depends on four consecutive drive samples rather than two — a non--obvious result with direct consequences for algorithm correctness. Three implementation pitfalls were identified, and an optimal fixed--point algorithm was derived that recovers one bit of effective resolution through correct sample accounting and rounding. This work requires continuation: the mathematical analysis must also be applied to rotation calculation — in particular, the effect of generating a ramp signal with Serrodyne modulation — intentionally omitted at this time. Furthermore, a complete analysis including the demodulation process and control loop closure needs to be provided to ensure the whole design is well optimized — because the system is as performant as its least performing element.
+\label{sec:conclusions}
+An all--digital hardware architecture was presented and advocated for, as it offers the greatest potential for performance improvements. It is achieved through reduced analog complexity and software--defined flexibility. The key finding of the conducted analysis is that the scale factor feedback signal depends on four consecutive drive samples rather than two — a non--obvious result with direct consequences for algorithm correctness. Three implementation pitfalls were identified, and an optimal fixed--point algorithm was derived that recovers one bit of effective resolution through correct sample accounting and rounding. At the current project stage, the algorithm optimisation has been evaluated mathematically and through numerical analysis. The experimental results presented were acquired using a Sagnac Development Kit — a fully capable electronic module covering all electronics and software aspects of a real iFOG, but not yet integrated with an optical circuit. Full algorithm evaluation therefore awaits hardware tests on a complete iFOG, planned for the near future. This work requires continuation: the mathematical analysis must also be applied to rotation calculation — in particular, the effect of generating a ramp signal with Serrodyne modulation — intentionally omitted at this time. Furthermore, a complete analysis including the demodulation process and control loop closure needs to be provided to ensure the whole design is well optimized — because the system is as performant as its least performing element.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \vspace{6pt}
