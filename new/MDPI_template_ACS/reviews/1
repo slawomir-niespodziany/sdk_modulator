@@ -1,0 +1,19 @@
+1) The Introduction section provides too little information on the relevant work cited in this paper, and the author should present a more comprehensive review in this field.
+Ad1) 
+The Introduction has been expanded to provide a more comprehensive literature review, now covering: closed-loop iFOG operation and feedback control, modulation schemes and electro-optic modulator drift, and hardware architectures in the context of the software-defined paradigm. An explicit research gap statement has also been added in the manuscript.
+
+2) Seems all results come from a Sagnac development kit. Can such a kit reflect a real fiber Sagnac interferometer, where the fiber coil, temperature and light source noise all matter? Has the author tried it on a real gyro?
+Ad2)
+The Sagnac Development Kit is a fully capable electronic module, entirely designed by the author, that covers all electronics and software aspects of a real iFOG. At this project stage it has not yet been integrated with an optical circuit, so effects such as fiber coil noise, temperature drift, and light source noise are not yet captured. The presented results therefore reflect the electronic and algorithmic behaviour only. Full hardware tests on a complete iFOG are planned for the near future. This limitation has been stated explicitly in the Conclusions.
+
+3) The paper presents the all-digital design as the better choice. what are the limitations of the all-digital scheme? and in which cases the analog stage may still be needed?
+Ad3)
+The manuscript has been revised to clarify that the all-digital architecture is not claimed to be inherently superior in modulation performance — both architectures are equivalent when the all-digital DAC is selected with one additional bit of resolution. The advocacy for the all-digital approach is specifically because moving the scale factor entirely into software enables optimisations that are not possible in the mixed architecture, the algorithm presented in this paper being a direct example. The mixed architecture is acknowledged as the preferable choice in high-end applications where bandwidth, SNR, or linearity requirements cannot be satisfied by a single DAC component and must be distributed across separate components.
+
+4) The 3.5 V halfwave voltage and 1 MHz DAC frequency are used without explanation. Why these values? Please link them to typical commercial modulators.
+Ad4)
+The nominal half-wave voltage $V_\pi = 3.5\,\text{V}$ corresponds to the MIOC-1550-22-PG integrated optic modulator offered by Optilab LLC. The worst-case value $V_\pi^{\text{max}} = 4.5\,\text{V}$ accounts for manufacturing tolerance and thermally induced drift over the device's operational lifetime. A sentence to this effect was added before the exemplary calculation in Section 3.1.
+The sample frequency $f = 1\,\text{MHz}$ sets the modulator period equal to half the light transit time of a fiber loop of length $L \approx 417\,\text{m}$, which is representative of tactical- to navigation-grade iFOGs. This context was added to the caption of the figure presenting the acquired modulation pattern.
+
+5) The engineering value in practical scenarios can be further elaborated in the Discussion section, rather than restating the findings.
+Ad5) A dedicated Discussion section (Section 6) has been added. It connects the one-bit resolution recovery analytically to scale-factor stability — halving the effective $\Delta\phi_v$ halves the minimum residual scale-factor error — and explains that ARW and bias instability are dominated by optical noise sources, so their quantitative improvement requires measurements on a complete, calibrated iFOG, which is planned for future work.
