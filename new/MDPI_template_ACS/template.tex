@@ -137,9 +137,15 @@ $^{2}$ \quad Warsaw University of Technology; przemyslaw.rokita@pw.edu.pl\\
 \begin{document}
 
 \section{Introduction}
-iFOG (Interferometric Fibre Optic Gyroscope \cite{culshaw2006optical, bergh1984overview}) concept is based on the Sagnac effect, discovered in 1913 \cite{sagnac1913ether, post1967sagnac}. Over the years, its design has been implemented and iterated multiple times, making it well refined. However, the limits which hold the development back are constantly pushed forward as technology evolves \cite{ma2020configuration}. This allows for better precision, miniaturized size, lower power consumption (i.e. optimization for SWaP-C [TODO]), etc. At the same time, the ever progressing industry finds new and more strict applications for the gyroscopes, setting the requirements bar even higher. Such a context drives the already existing designs to be tested and optimized in every possible aspect \cite{liadvances, smailov2026fiber, tashtay2025fiber, niespodziany2021detector}. This applies equally to all the optical and electro--optic components, to the electronics, and to the driving software. A crucial part of iFOG control system is the modulator. In a closed--loop design \cite{pavlath1996closed} it is a vital element of the feedback loop, directly affecting overall performance. It drives the optical circuit into a predefined state, in which the circuit's response can be demodulated and error signals determined.
+iFOG (Interferometric Fibre Optic Gyroscope \cite{culshaw2006optical, bergh1984overview}) concept is based on the Sagnac effect, discovered in 1913 \cite{sagnac1913ether, post1967sagnac}. Over the years, its design has been implemented and iterated multiple times, making it well refined. However, the limits which hold the development back are constantly pushed forward as technology evolves \cite{ma2020configuration}. This allows for better precision, miniaturized size, lower power consumption (i.e. optimization for SWaP-C), etc. At the same time, the ever progressing industry finds new and more strict applications for the gyroscopes, setting the requirements bar even higher. Such a context drives the already existing designs to be tested and optimized in every possible aspect \cite{liadvances, smailov2026fiber, tashtay2025fiber, niespodziany2021detector}. This applies equally to all the optical and electro--optic components, to the electronics, and to the driving software.
 
-This paper takes a closer look at the all--digital implementation of the modulator subsystem — in particular its electronic architecture and the algorithm controlling it. Mathematical analysis is conducted to allow for pure--software optimizations and an exemplary implementation is proposed to fully utilize the offered capabilities.
+A crucial part of the iFOG control system is the modulator. In open--loop operation the system is fundamentally limited: the cosine response of the Sagnac interferometer is symmetric around zero phase shift, rendering rotation--direction detection impossible and sensitivity negligible near the resting point. The adoption of closed--loop operation, pioneered and comprehensively described by Lefevre \cite{lefevre1993fiber} and further consolidated by Pavlath \cite{pavlath1996closed}, resolved these limitations by biasing the optical circuit at points of maximum sensitivity and forming a continuous feedback loop. Subsequent studies have investigated and refined the feedback control characteristics and their parameter optimisation in depth \cite{ccelikel2009design, khoshki2014investigation, yan2021research}.
+
+The choice of modulation scheme is central to the performance of the closed--loop modulator. The widely adopted four--step modulation simultaneously enables rotation measurement and scale--factor tracking, allowing the control loop to compensate for the combined gain drift of all electro--optic and electronic components along the signal path \cite{wang2012method, li2026analysis}. More recently, six--state modulation schemes have been proposed as a means of further reducing electrical crosstalk and improving gyroscope accuracy \cite{zhang2018six, zhang2024six}. The electro--optic phase modulator itself is a known source of long--term drift due to the DC bias dependence of LiNbO\textsubscript{3}--based Mach--Zehnder structures \cite{salvestrini2011analysis}, which reinforces the need for robust, continuously adaptive control.
+
+From a hardware perspective, early closed--loop implementations relied on mixed analog--digital architectures, in which a digital processing core drives a digital--to--analog converter (DAC) followed by a dedicated programmable gain amplifier (PGA) that applies the scale factor on the analog side \cite{lefevre1993fiber}. While this separation simplifies certain aspects of control loop design, the analog gain stage introduces its own nonlinearities, bandwidth limitations, and additional electromagnetic interference sources. An alternative is to eliminate the dedicated gain stage entirely by applying the scale factor in the digital domain before the DAC, an approach aligned with the broader paradigm of software--defined systems \cite{ulversoy2010software, liu2022impact}, in which maximum flexibility and reduced hardware complexity are achieved by migrating functionality from dedicated analog circuitry to programmable digital logic and software.
+
+Despite the demonstrated feasibility of the all--digital architecture, a detailed mathematical treatment that exposes the structural properties of the modulation algorithm and enables pure--software optimisations of the resulting digital implementation has not been presented in the literature. This paper addresses that gap. It takes a closer look at the all--digital implementation of the modulator subsystem~--- in particular its electronic architecture and the algorithm controlling it. Mathematical analysis is conducted to allow for pure--software optimisations, and an exemplary implementation is proposed to fully utilise the offered capabilities.
 
 \section{Principle of operation - open--loop configuration}
 The light source of an iFOG generates a beam, which is ideally split in a 50/50 ratio. These halves enter a loop of a relatively long fiber through each of its ends. The fiber length $L$ determines the light transit time $\tau$ through it (\ref{eq:transit_time}), where $n$ is the refraction coefficient, affecting light speed in the medium.
@@ -189,7 +195,7 @@ Equation~(\ref{eq:response}), depicted in Figure~\ref{fig:response}, is the opti
 When the circuit is at rest ($\omega = 0 \rightarrow \Delta\phi = 0$), the operating point resides at peak intensity $P_0$. Non--zero rotation results in phase shift which moves the operating point according to rotation rate and its direction, decreasing the measured intensity. Two problems are linked with this \textit{open--loop} operation \cite{lefevre1993fiber}. Firstly, intensity drop alone does not allow for determining rotation direction — the response function is symmetrical. Secondly, in the resting region, the slope is flat, thus the sensitivity is zero. With greater rotation rate, the slope becomes more steep, reaching maximum sensitivity at $\Delta\phi = \pm\frac{\pi}{2}$, but then decreases again. Both issues are resolved with \textit{closed--loop} operation described in the following section.
 
 \section{Modulation scheme - closed--loop operation}
-In \textit{closed--loop} operation \cite{lefevre1993fiber, khoshki2014investigation, ccelikel2009design, yan2021research} the control system biases the optical circuit sequentially in four predefined points $\Delta\phi \in \{+\frac{3}{2}\pi, -\frac{1}{2}\pi, -\frac{3}{2}\pi, +\frac{1}{2}\pi\}$, utilizing \textit{four--step} modulation \cite{zhang2024six, zhang2018six}, depicted in Figure~\ref{fig:bias}. This allows for linearizing the response, keeping the circuit at maximum sensitivity and detecting rotation direction.
+In \textit{closed--loop} operation \cite{lefevre1993fiber, ccelikel2009design, khoshki2014investigation, yan2021research} the control system biases the optical circuit sequentially in four predefined points $\Delta\phi \in \{+\frac{3}{2}\pi, -\frac{1}{2}\pi, -\frac{3}{2}\pi, +\frac{1}{2}\pi\}$, utilizing \textit{four--step} modulation \cite{zhang2024six, zhang2018six}, depicted in Figure~\ref{fig:bias}. This allows for linearizing the response, keeping the circuit at maximum sensitivity and detecting rotation direction.
 
 \begin{figure}[ht]
 	\centering
@@ -324,7 +330,7 @@ Due to the scale--factor dependence, it will slowly vary over time, but its magn
 \end{equation}
 
 \noindent
-An exemplary calculation based on real--world values yields
+The nominal half--wave voltage $V_\pi = 3.5\,\text{V}$ used below is representative of commercially available integrated optic modulators, such as the MIOC-1550-22-PG offered by Optilab LLC \cite{optilab_mioc}. The worst--case value $V_\pi^{\text{max}} = 4.5\,\text{V}$ accounts for manufacturing tolerance and thermally induced drift over the device's operational lifetime. An exemplary calculation based on these real--world values yields
 
 \begin{equation}
 	\begin{split}
@@ -502,7 +508,7 @@ Additional problem is that this only happens at the level of the least significa
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=0.5\linewidth]{img/sdk.png}
-	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1MHz. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
+	\caption{Modulation pattern acquired using \textit{Sagnac Development Kit} presents an 18b--DAC operating at f=1\,MHz, corresponding to a fiber loop length of $L \approx 417\,\text{m}$ — characteristic of tactical to navigation grade iFOGs. Yellow waveform is the biasing sequence, symmetical around zero. Even with a low resolution DAC determining errors at the lsb level would not be possible visually. The cyan waveform in the nulling ramp with Serrodyne reset at $2\pi$.}
 	\label{fig:sdk}
 \end{figure}
 
@@ -570,11 +576,11 @@ In this example the effective drive corresponds to the scale factor intended for
 		\State $\textit{sample}[1] \gets (current \times (+1)) \gg 3$
 		\Comment{$+\tfrac{1}{4}\,current$ $\;\to$ bias point $+\tfrac{1}{4}\pi$}
 		\EndIf
-		\State $\textit{previous} \gets (3 \times \textit{current} + \textit{previous} + 2) \gg 2$
-		\Comment{with damping}
+		% \State $\textit{previous} \gets (3 \times \textit{current} + \textit{previous} + 2) \gg 2$
+		\State $\textit{previous} \gets \textit{current}$
 		\State $\textit{phase} \gets 2 - \textit{phase}$
 		\State \textbf{output} $\textit{sample}[0],\ \textit{sample}[1]$
-		\Comment{add Serrodyne ramp and output to DAC}
+		\Comment{add Serrodyne ramp before outputting to DAC}
 		\EndIf
 		\EndFunction
 	\end{algorithmic}
